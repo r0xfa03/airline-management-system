@@ -6,6 +6,9 @@ $basePath = "../";
 
 require "../config/db.php";
 
+require "../includes/auth.php";
+require_login();
+
 ?>
 
 <?php require "../includes/header.php"; ?>
