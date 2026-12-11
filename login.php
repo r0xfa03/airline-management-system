@@ -37,11 +37,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             session_regenerate_id(true);
 
-            $_SESSION['user_id']   = $user['user_id'];
-            $_SESSION['full_name'] = $user['full_name'];
-            $_SESSION['role']      = $user['role'];
+          $_SESSION['user_id']   = $user['user_id'];
+          $_SESSION['full_name'] = $user['full_name'];
+          $_SESSION['role']      = $user['role'];
 
-            header("Location: admin/dashboard.php");
+          if ($user['role'] === 'Admin') {
+
+                 header("Location: admin/dashboard.php");
+
+            } elseif ($user['role'] === 'Operations Staff') {
+
+                  header("Location: operations/index.php");
+
+            } elseif ($user['role'] === 'Maintenance Staff') {
+
+                header("Location: maintenance/index.php");
+
+            }
+
             exit;
 
         } else {
