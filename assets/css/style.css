@@ -636,3 +636,164 @@ a {
     }
 
 }
+
+/* ==============================
+   SIDEBAR SCROLLING
+   ============================== */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.sidebar-brand {
+    flex-shrink: 0;
+}
+
+.sidebar-menu {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: var(--gold) transparent;
+}
+
+.sidebar-menu::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar-menu::-webkit-scrollbar-thumb {
+    background: var(--gold);
+    border-radius: 10px;
+}
+
+.sidebar-menu::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* ==============================
+   ACCOUNT DROPDOWN
+   ============================== */
+.top-navbar .account-toggle {
+    appearance: none;
+    box-shadow: none;
+    font: inherit;
+    text-align: left;
+    flex-direction: row;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: inherit;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.account-toggle:focus-visible {
+    outline: none;
+}
+
+.account-toggle:focus-visible .user-avatar {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+.account-toggle .user-avatar {
+    flex-shrink: 0;
+}
+
+.account-chevron {
+    font-size: 12px;
+    color: var(--gray);
+    margin-left: 5px;
+}
+
+.account-menu {
+    z-index: 1050;
+    min-width: 220px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background-color: var(--white);
+    box-shadow: 0 8px 25px rgba(7, 20, 38, 0.12);
+}
+
+.account-menu .dropdown-header {
+    color: var(--gray);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 10px 12px;
+}
+
+.account-menu .dropdown-item {
+    padding: 11px 12px;
+    border-radius: 7px;
+    font-size: 14px;
+    color: var(--navy);
+}
+
+.account-menu .dropdown-item:hover,
+.account-menu .dropdown-item:focus {
+    background-color: rgba(201, 169, 110, 0.12);
+}
+
+.account-menu .dropdown-item:active {
+    background-color: var(--navy);
+    color: var(--white);
+}
+
+.account-menu .dropdown-item.text-danger:hover,
+.account-menu .dropdown-item.text-danger:focus {
+    background-color: #fff0f0;
+}
+
+.account-menu .dropdown-item.text-danger:active {
+    background-color: #fde8e6;
+}
+
+.account-menu .dropdown-divider {
+    border-color: var(--border);
+}
+
+@media (max-width: 768px) {
+    .sidebar {
+        overflow: visible;
+    }
+    .sidebar-menu {
+        flex: none;
+        overflow: visible;
+    }
+    .top-navbar {
+        height: auto;
+        min-height: 80px;
+        gap: 12px;
+        padding: 12px 15px;
+    }
+    .account-toggle {
+        gap: 8px;
+    }
+    .account-toggle .user-name {
+        max-width: 120px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 420px) {
+    .account-toggle .text-start {
+        display: none;
+    }
+    .top-navbar .page-title {
+        font-size: 18px;
+    }
+}
+.logout-btn {
+    width: 100%;
+    background: transparent;
+    border: none;
+    text-align: left;
+    cursor: pointer;
+}

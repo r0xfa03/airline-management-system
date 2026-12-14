@@ -1,79 +1,59 @@
 <?php
-
 $pageTitle = "Login";
-$basePath  = "";
-
+$basePath = "";
 require "config/db.php";
 require "includes/auth.php";
+header('Cache-Control: no-store, private');
 
-
-if (!empty($_SESSION['user_id'])) {
-
-    if ($_SESSION['role'] === 'Admin') {
-        header("Location: admin/dashboard.php");
-
-    } elseif ($_SESSION['role'] === 'Operations Staff') {
-        header("Location: operations/index.php");
-
-    } elseif ($_SESSION['role'] === 'Maintenance Staff') {
-        header("Location: maintenance/index.php");
-
-    } else {
-        header("Location: logout.php");
-    }
-
+if (airvault_session_valid()) {
+    header('Location: ' . airvault_dashboards()[$_SESSION['role']]);
     exit;
 }
-
-$error = "";
-
+$notice = $_SESSION['login_notice'] ?? '';
+unset($_SESSION['login_notice']);
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+$error = '';
+$username = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-    $username = trim($_POST['username'] ?? '');
+    $token = $_POST['csrf_token'] ?? '';
+    $rawUsername = $_POST['username'] ?? '';
     $password = $_POST['password'] ?? '';
-
-    if ($username === '' || $password === '') {
-
-        $error = "Please enter your username and password.";
-
+    if (!is_string($token) || !hash_equals($_SESSION['csrf_token'], $token)) {
+        $error = 'Invalid or expired form. Please try again.';
+    } elseif (!is_string($rawUsername) || !is_string($password)) {
+        $error = 'Invalid input.';
     } else {
-
-        $stmt = $conn->prepare(
-            "SELECT user_id, full_name, password_hash, role
-             FROM users
-             WHERE username = ? AND is_active = 1"
-        );
-        $stmt->execute([$username]);
-        $user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if ($user && password_verify($password, $user['password_hash'])) {
-
-            session_regenerate_id(true);
-
-          $_SESSION['user_id']   = $user['user_id'];
-          $_SESSION['full_name'] = $user['full_name'];
-          $_SESSION['role']      = $user['role'];
-
-          if ($user['role'] === 'Admin') {
-
-                 header("Location: admin/dashboard.php");
-
-            } elseif ($user['role'] === 'Operations Staff') {
-
-                  header("Location: operations/index.php");
-
-            } elseif ($user['role'] === 'Maintenance Staff') {
-
-                header("Location: maintenance/index.php");
-
-            }
-
-            exit;
-
+        $username = trim($rawUsername);
+        if ($username === '' || $password === '') {
+            $error = 'Please enter your username and password.';
+        } elseif (strpos($password, "\0") !== false) {
+            $error = 'Invalid username or password.';
         } else {
-
-            
-            $error = "Invalid username or password.";
+            try {
+                $stmt = $conn->prepare('SELECT user_id, full_name, password_hash, role FROM users WHERE username = ? AND is_active = 1');
+                $stmt->execute([$username]);
+                $user = $stmt->fetch(PDO::FETCH_ASSOC);
+                if ($user && password_verify($password, $user['password_hash']) && isset(airvault_dashboards()[$user['role']])) {
+                    session_regenerate_id(true);
+                    $_SESSION = [
+                        'user_id' => $user['user_id'],
+                        'full_name' => $user['full_name'],
+                        'role' => $user['role'],
+                        'login_time' => time(),
+                        'last_activity' => time(),
+                        'password_fingerprint' => hash('sha256', $user['password_hash']),
+                        'csrf_token' => bin2hex(random_bytes(32))
+                    ];
+                    header('Location: ' . airvault_dashboards()[$user['role']]);
+                    exit;
+                }
+                $error = 'Invalid username or password.';
+            } catch (PDOException $exception) {
+                error_log($exception->getMessage());
+                $error = 'Unable to sign in. Please try again.';
+            }
         }
     }
 }
@@ -100,6 +80,10 @@ require "includes/header.php";
         <h1 class="login-title">Welcome back</h1>
         <p class="login-subtitle">Sign in to your operations dashboard.</p>
 
+        <?php if ($notice !== ""): ?>
+            <div class="alert alert-warning py-2"><?= htmlspecialchars($notice, ENT_QUOTES, 'UTF-8') ?></div>
+        <?php endif; ?>
+
         <?php if ($error !== ""): ?>
             <div class="alert alert-danger py-2">
                 <?php echo htmlspecialchars($error); ?>
@@ -107,14 +91,15 @@ require "includes/header.php";
         <?php endif; ?>
 
         <form method="post" autocomplete="off">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
 
             <div class="mb-3">
                 <label class="form-label" for="username">Username</label>
                 <input type="text"
                        class="form-control"
                        id="username"
-                       name="username"
-                       value="<?php echo htmlspecialchars($_POST['username'] ?? ''); ?>"
+                       name="username" autocomplete="username"
+                       value="<?php echo htmlspecialchars($username, ENT_QUOTES, 'UTF-8'); ?>"
                        required
                        autofocus>
             </div>
@@ -126,7 +111,7 @@ require "includes/header.php";
                     <input type="password"
                         class="form-control"
                         id="password"
-                        name="password"
+                        name="password" autocomplete="current-password"
                                         required>
 
         <button class="btn btn-outline-secondary"
@@ -147,8 +132,6 @@ require "includes/header.php";
         </form>
 
     </div>
-
-</div>
 
 </div>
 

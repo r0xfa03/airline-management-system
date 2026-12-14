@@ -58,46 +58,7 @@ $canManage = in_array($_SESSION['role'], ['Admin', 'Operations Staff']);
 
 <div class="main-wrapper">
 
-    <nav class="top-navbar">
-
-        <div>
-
-            <h1 class="page-title">
-                Aircraft Details
-            </h1>
-
-            <div class="page-subtitle">
-                View complete aircraft information
-            </div>
-
-        </div>
-
-
-        <div class="user-area">
-
-            <div class="user-avatar">
-                <?php
-                $nameParts = explode(" ", $_SESSION['full_name'] ?? "User");
-                echo strtoupper(substr($nameParts[0], 0, 1));
-                ?>
-            </div>
-
-            <div>
-
-                <div class="user-name">
-                    <?php echo htmlspecialchars($_SESSION['full_name'] ?? 'User'); ?>
-                </div>
-
-                <span class="user-role">
-                    <?php echo htmlspecialchars($_SESSION['role'] ?? ''); ?>
-                </span>
-
-            </div>
-
-        </div>
-
-    </nav>
-
+   <?php require $basePath . "includes/navbar.php"; ?>
 
     <main class="content">
 

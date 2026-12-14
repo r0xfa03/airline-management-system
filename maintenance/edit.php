@@ -160,27 +160,7 @@ if ($role === "Admin") {
 
 <div class="main-wrapper">
 
-    <nav class="top-navbar">
-        <div>
-            <h1 class="page-title">Edit Maintenance</h1>
-            <div class="page-subtitle">Update maintenance record</div>
-        </div>
-
-        <div class="user-area">
-            <div class="user-avatar">
-                <?php echo strtoupper(substr($_SESSION["full_name"] ?? "U", 0, 1)); ?>
-            </div>
-
-            <div>
-                <div class="user-name">
-                    <?php echo e($_SESSION["full_name"] ?? "User"); ?>
-                </div>
-                <span class="user-role">
-                    <?php echo e($role); ?>
-                </span>
-            </div>
-        </div>
-    </nav>
+    <?php require $basePath . "includes/navbar.php"; ?>
 
     <main class="content">
 

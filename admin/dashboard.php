@@ -2,12 +2,69 @@
 
 $pageTitle = "Dashboard";
 
+$pageSubtitle = "Airline Operations Overview";
+
 $basePath = "../";
 
 require "../config/db.php";
 
 require "../includes/auth.php";
-require_login();
+require_login(["Admin"]);
+// Dashboard statistics
+
+$totalAircraft = $conn->query(
+    "SELECT COUNT(*) FROM aircraft"
+)->fetchColumn();
+
+
+$totalFlights = $conn->query(
+    "SELECT COUNT(*) FROM flights"
+)->fetchColumn();
+
+
+$totalMaintenance = $conn->query(
+    "SELECT COUNT(*) FROM maintenance"
+)->fetchColumn();
+
+
+$totalUsers = $conn->query(
+    "SELECT COUNT(*) FROM users"
+)->fetchColumn();
+
+
+// Get current employee name
+
+$fullName = $_SESSION["full_name"] ?? "Admin";
+
+$firstName = explode(" ", trim($fullName))[0];
+
+
+// Get upcoming flights
+
+$stmt = $conn->query(
+    "SELECT
+        flights.flight_number,
+        aircraft.registration_number,
+        flights.departure_airport,
+        flights.arrival_airport,
+        flights.departure_time,
+        flights.status
+
+     FROM flights
+
+     INNER JOIN aircraft
+        ON flights.aircraft_id = aircraft.aircraft_id
+
+     WHERE flights.departure_time >= NOW()
+
+     AND flights.status IN ('Scheduled', 'Delayed')
+
+     ORDER BY flights.departure_time ASC
+
+     LIMIT 5"
+);
+
+$upcomingFlights = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 ?>
 
@@ -18,43 +75,7 @@ require_login();
 
 <div class="main-wrapper">
 
-    <nav class="top-navbar">
-
-        <div>
-
-            <h1 class="page-title">
-                Dashboard
-            </h1>
-
-            <div class="page-subtitle">
-                Airline Operations Overview
-            </div>
-
-        </div>
-
-
-        <div class="user-area">
-
-            <div class="user-avatar">
-                RH
-            </div>
-
-            <div>
-
-                <div class="user-name">
-                    Rahaf Al-Hanafi
-                </div>
-
-                <span class="user-role">
-                    Administrator
-                </span>
-
-            </div>
-
-        </div>
-
-    </nav>
-
+   <?php require "../includes/navbar.php"; ?>
 
     <main class="content">
 
@@ -64,14 +85,10 @@ require_login();
         <div class="welcome-card">
 
             <h2>
-                Good Morning, Rahaf ✈️
+                Welcome back,
+                <?= htmlspecialchars($firstName, ENT_QUOTES, "UTF-8") ?>
+                            ✈️
             </h2>
-
-            <p>
-                Welcome back to your airline operations dashboard.
-                Here is today's system overview.
-            </p>
-
         </div>
 
 
@@ -185,7 +202,7 @@ require_login();
                     Upcoming Flights
                 </h2>
 
-                <a href="../flights/index.php"
+                <a href="../operations/flights/index.php"
                    class="btn btn-gold btn-sm">
 
                     View All
@@ -232,108 +249,71 @@ require_login();
                     </thead>
 
 
-                    <tbody>
+                                                    <tbody>
 
-                        <tr>
+                                    <?php foreach ($upcomingFlights as $flight): ?>
 
-                            <td>
-                                <strong>AV101</strong>
-                            </td>
+                                        <tr>
 
-                            <td>
-                                JY-AVA
-                            </td>
+                                            <td>
+                                                <strong>
+                                                    <?= htmlspecialchars($flight["flight_number"]) ?>
+                                                </strong>
+                                            </td>
 
-                            <td>
-                                AMM
-                            </td>
+                                            <td>
+                                                <?= htmlspecialchars($flight["registration_number"]) ?>
+                                            </td>
 
-                            <td>
-                                DXB
-                            </td>
+                                            <td>
+                                                <?= htmlspecialchars($flight["departure_airport"]) ?>
+                                            </td>
 
-                            <td>
-                                08:30
-                            </td>
+                                            <td>
+                                                <?= htmlspecialchars($flight["arrival_airport"]) ?>
+                                            </td>
 
-                            <td>
+                                            <td>
+                                                <?= date(
+                                                    "d M Y, H:i",
+                                                    strtotime($flight["departure_time"])
+                                                ) ?>
+                                            </td>
 
-                                <span class="status-badge status-active">
-                                    Scheduled
-                                </span>
+                                            <td>
 
-                            </td>
+                                                <span class="status-badge <?= 
+                                                    $flight["status"] === "Delayed"
+                                                    ? "status-warning"
+                                                    : "status-active"
+                                                ?>">
 
-                        </tr>
+                                                    <?= htmlspecialchars($flight["status"]) ?>
 
+                                                </span>
 
-                        <tr>
+                                            </td>
 
-                            <td>
-                                <strong>AV205</strong>
-                            </td>
+                                        </tr>
 
-                            <td>
-                                JY-AVB
-                            </td>
-
-                            <td>
-                                AMM
-                            </td>
-
-                            <td>
-                                CAI
-                            </td>
-
-                            <td>
-                                11:15
-                            </td>
-
-                            <td>
-
-                                <span class="status-badge status-warning">
-                                    Delayed
-                                </span>
-
-                            </td>
-
-                        </tr>
+                                    <?php endforeach; ?>
 
 
-                        <tr>
+                                    <?php if (empty($upcomingFlights)): ?>
 
-                            <td>
-                                <strong>AV310</strong>
-                            </td>
+                                        <tr>
 
-                            <td>
-                                JY-AVD
-                            </td>
+                                            <td colspan="6" class="text-center text-muted py-4">
 
-                            <td>
-                                AMM
-                            </td>
+                                                No upcoming flights found.
 
-                            <td>
-                                IST
-                            </td>
+                                            </td>
 
-                            <td>
-                                14:20
-                            </td>
+                                        </tr>
 
-                            <td>
+                                    <?php endif; ?>
 
-                                <span class="status-badge status-active">
-                                    Scheduled
-                                </span>
-
-                            </td>
-
-                        </tr>
-
-
-                    </tbody>
+                                </tbody>
 
                 </table>
 
@@ -343,8 +323,7 @@ require_login();
 
 
     </main>
-
+</div>
 
     <?php require "../includes/footer.php"; ?>
 
-</div>
