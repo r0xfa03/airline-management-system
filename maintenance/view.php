@@ -13,6 +13,13 @@ $stmt = $conn->prepare("SELECT m.*, a.registration_number, u.full_name AS techni
 $stmt->execute([$id ?: 0]);
 $record = $stmt->fetch(PDO::FETCH_ASSOC);
 if (!$record) { http_response_code(404); exit("Maintenance record not found."); }
+$role = $_SESSION["role"] ?? "";
+$userId = (int)($_SESSION["user_id"] ?? 0);
+
+$canEdit = $role === "Admin" || (
+    $role === "Maintenance Staff" &&
+    (int)$record["assigned_to"] === $userId
+);
 ?>
 <?php require "../includes/header.php"; ?>
 <?php require "../includes/sidebar.php"; ?>
@@ -33,8 +40,13 @@ if (!$record) { http_response_code(404); exit("Maintenance record not found."); 
                     <div class="col-md-6"><strong>Scheduled Date:</strong><p><?php echo e($record["scheduled_date"] ?? "Not scheduled"); ?></p></div>
                     <div class="col-md-6"><strong>Status:</strong><p><?php echo e($record["status"]); ?></p></div>
                 </div>
-                <a href="edit.php?id=<?php echo (int)$record["maintenance_id"]; ?>" class="btn btn-gold mt-3">Edit Record</a>
-            </div>
+                <?php if ($canEdit): ?>
+
+                    <a href="edit.php?id=<?php echo (int)$record["maintenance_id"]; ?>" class="btn btn-gold mt-3">
+                             Edit Record
+                                </a>
+
+                                <?php endif; ?>            </div>
         </div>
     </main>
     <?php require "../includes/footer.php"; ?>

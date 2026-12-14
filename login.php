@@ -8,7 +8,20 @@ require "includes/auth.php";
 
 
 if (!empty($_SESSION['user_id'])) {
-    header("Location: admin/dashboard.php");
+
+    if ($_SESSION['role'] === 'Admin') {
+        header("Location: admin/dashboard.php");
+
+    } elseif ($_SESSION['role'] === 'Operations Staff') {
+        header("Location: operations/index.php");
+
+    } elseif ($_SESSION['role'] === 'Maintenance Staff') {
+        header("Location: maintenance/index.php");
+
+    } else {
+        header("Location: logout.php");
+    }
+
     exit;
 }
 
@@ -108,12 +121,24 @@ require "includes/header.php";
 
             <div class="mb-4">
                 <label class="form-label" for="password">Password</label>
-                <input type="password"
-                       class="form-control"
-                       id="password"
-                       name="password"
-                       required>
-            </div>
+
+                <div class="input-group">
+                    <input type="password"
+                        class="form-control"
+                        id="password"
+                        name="password"
+                                        required>
+
+        <button class="btn btn-outline-secondary"
+                type="button"
+                id="togglePassword"
+                aria-label="Show password">
+
+            <i class="bi bi-eye" id="eyeIcon"></i>
+
+        </button>
+    </div>
+</div>
 
             <button type="submit" class="btn btn-gold w-100">
                 Sign In
@@ -124,6 +149,29 @@ require "includes/header.php";
     </div>
 
 </div>
+
+</div>
+
+<script>
+const togglePassword = document.getElementById('togglePassword');
+const password = document.getElementById('password');
+const eyeIcon = document.getElementById('eyeIcon');
+
+togglePassword.addEventListener('click', function () {
+
+    if (password.type === 'password') {
+        password.type = 'text';
+        eyeIcon.classList.replace('bi-eye', 'bi-eye-slash');
+        togglePassword.setAttribute('aria-label', 'Hide password');
+
+    } else {
+        password.type = 'password';
+        eyeIcon.classList.replace('bi-eye-slash', 'bi-eye');
+        togglePassword.setAttribute('aria-label', 'Show password');
+    }
+
+});
+</script>
 
 </body>
 </html>

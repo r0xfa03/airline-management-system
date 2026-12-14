@@ -58,62 +58,7 @@ $aircraftList = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <?php require "../../includes/header.php"; ?>
-
-
-<aside class="sidebar">
-
-    <div class="sidebar-brand">
-
-        <div class="logo-icon">
-            <i class="bi bi-airplane"></i>
-        </div>
-
-        <div>
-            <div class="logo-text">AIRVAULT</div>
-            <span class="logo-subtitle">AIRLINE SYSTEM</span>
-        </div>
-
-    </div>
-
-
-    <div class="sidebar-menu">
-
-        <div class="menu-title">Main</div>
-
-        <a href="../index.php" class="sidebar-link">
-            <i class="bi bi-grid-1x2-fill"></i>
-            Dashboard
-        </a>
-
-
-        <div class="menu-title">Operations</div>
-
-        <a href="index.php" class="sidebar-link active">
-            <i class="bi bi-airplane-engines"></i>
-            Aircraft
-        </a>
-
-        <a href="../flights/index.php" class="sidebar-link">
-            <i class="bi bi-calendar3"></i>
-            Flights
-        </a>
-
-
-        <div class="menu-title">Other</div>
-
-        <a href="../../admin/dashboard.php" class="sidebar-link">
-            <i class="bi bi-house"></i>
-            Admin Dashboard
-        </a>
-
-        <a href="../../logout.php" class="sidebar-link">
-            <i class="bi bi-box-arrow-right"></i>
-            Logout
-        </a>
-
-    </div>
-
-</aside>
+<?php require "../../includes/sidebar.php"; ?>
 
 
 <div class="main-wrapper">

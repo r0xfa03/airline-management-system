@@ -1,4 +1,3 @@
-
 <?php
 
 $pageTitle = "Operations Dashboard";
@@ -15,14 +14,11 @@ require_login(['Admin', 'Operations Staff']);
 $stmt = $conn->query("SELECT COUNT(*) FROM aircraft");
 $totalAircraft = $stmt->fetchColumn();
 
-
 $stmt = $conn->query("SELECT COUNT(*) FROM flights");
 $totalFlights = $stmt->fetchColumn();
 
-
 $stmt = $conn->query("SELECT COUNT(*) FROM flights WHERE status = 'Delayed'");
 $delayedFlights = $stmt->fetchColumn();
-
 
 $stmt = $conn->query("SELECT COUNT(*) FROM aircraft WHERE status = 'Under Maintenance'");
 $aircraftUnderMaintenance = $stmt->fetchColumn();
@@ -53,62 +49,7 @@ $upcomingFlights = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <?php require "../includes/header.php"; ?>
-
-
-<aside class="sidebar">
-
-    <div class="sidebar-brand">
-
-        <div class="logo-icon">
-            <i class="bi bi-airplane"></i>
-        </div>
-
-        <div>
-            <div class="logo-text">AIRVAULT</div>
-            <span class="logo-subtitle">AIRLINE SYSTEM</span>
-        </div>
-
-    </div>
-
-
-    <div class="sidebar-menu">
-
-        <div class="menu-title">Main</div>
-
-        <a href="index.php" class="sidebar-link active">
-            <i class="bi bi-grid-1x2-fill"></i>
-            Dashboard
-        </a>
-
-
-        <div class="menu-title">Operations</div>
-
-        <a href="aircraft/index.php" class="sidebar-link">
-            <i class="bi bi-airplane-engines"></i>
-            Aircraft
-        </a>
-
-        <a href="flights/index.php" class="sidebar-link">
-            <i class="bi bi-calendar3"></i>
-            Flights
-        </a>
-
-
-        <div class="menu-title">Other</div>
-
-        <a href="../admin/dashboard.php" class="sidebar-link">
-            <i class="bi bi-house"></i>
-            Admin Dashboard
-        </a>
-
-        <a href="../logout.php" class="sidebar-link">
-            <i class="bi bi-box-arrow-right"></i>
-            Logout
-        </a>
-
-    </div>
-
-</aside>
+<?php require "../includes/sidebar.php"; ?>
 
 
 <div class="main-wrapper">
@@ -152,7 +93,6 @@ $upcomingFlights = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <main class="content">
 
-
         <!-- Welcome -->
 
         <div class="welcome-card">
@@ -172,7 +112,6 @@ $upcomingFlights = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <!-- Statistics -->
 
         <div class="row g-4 mb-4">
-
 
             <div class="col-md-6 col-xl-3">
 
@@ -256,7 +195,6 @@ $upcomingFlights = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 </div>
 
             </div>
-
 
         </div>
 
@@ -403,7 +341,6 @@ $upcomingFlights = $stmt->fetchAll(PDO::FETCH_ASSOC);
             </div>
 
         </div>
-
 
     </main>
 
