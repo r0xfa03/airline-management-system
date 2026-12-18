@@ -16,12 +16,7 @@ function e($value) {
 }
 
 
-// CSRF Protection
-
-if (empty($_SESSION["csrf_token"])) {
-    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-}
-
+$csrfToken = csrf_token();
 
 // Current user
 
@@ -637,7 +632,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                                             <input type="hidden"
                                                    name="csrf_token"
-                                                   value="<?php echo e($_SESSION["csrf_token"]); ?>">
+                                                   value="<?= e($csrfToken) ?>">
 
                                             <button type="submit"
                                                     class="btn btn-sm btn-outline-<?php echo $isActive ? "danger" : "success"; ?>"
@@ -663,7 +658,7 @@ $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                                             <input type="hidden"
                                                 name="csrf_token"
-                                                value="<?= e($_SESSION["csrf_token"]) ?>">
+                                                value="<?= e($csrfToken) ?>">
 
                                             <button type="submit"
                                                     class="btn btn-sm btn-outline-danger"

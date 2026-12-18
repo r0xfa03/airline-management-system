@@ -3,7 +3,8 @@ $pageTitle = "Report Maintenance Issue";
 $basePath = "../";
 require "../config/db.php";
 require "../includes/auth.php";
-require_login();
+require_login(['Admin', 'Maintenance Staff']);
+$csrfToken = csrf_token();
 
 function e($value) { return htmlspecialchars((string)$value, ENT_QUOTES, "UTF-8"); }
 
@@ -18,6 +19,7 @@ $assigned_to = "";
 $scheduled_date = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    verify_csrf_token();
     $aircraft_id = $_POST["aircraft_id"] ?? "";
     $issue_description = trim($_POST["issue_description"] ?? "");
     $priority = $_POST["priority"] ?? "Medium";
@@ -73,6 +75,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <div class="section-body">
                 <?php if ($error !== ""): ?><div class="alert alert-danger"><?php echo e($error); ?></div><?php endif; ?>
                 <form method="POST">
+                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                     <div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label">Aircraft</label>

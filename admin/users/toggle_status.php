@@ -19,20 +19,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
 }
 
 
-// Validate CSRF Token
-
-$token = $_POST["csrf_token"] ?? "";
-
-if (
-    empty($_SESSION["csrf_token"]) ||
-    !is_string($token) ||
-    !hash_equals($_SESSION["csrf_token"], $token)
-) {
-
-    http_response_code(403);
-    exit("Invalid CSRF token.");
-
-}
+verify_csrf_token();
 
 
 // Validate user ID

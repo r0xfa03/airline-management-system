@@ -8,6 +8,7 @@ require "../../config/db.php";
 require "../../includes/auth.php";
 
 require_login(['Admin', 'Operations Staff']);
+$csrfToken = csrf_token();
 
 
 // Variables
@@ -24,6 +25,8 @@ $error = '';
 // Save aircraft
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    verify_csrf_token();
 
     $registrationNumber = trim($_POST['registration_number'] ?? '');
     $manufacturer = trim($_POST['manufacturer'] ?? '');
@@ -145,6 +148,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
                 <form method="POST" action="create.php">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
 
 
                     <div class="row g-3">

@@ -7,9 +7,7 @@ require "../includes/auth.php";
 
 require_login(['Admin', 'Operations Staff', 'Maintenance Staff']);
 // CSRF Protection
-if (empty($_SESSION["csrf_token"])) {
-    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-}
+$csrfToken = csrf_token();
 
 function e($value) {
     return htmlspecialchars((string)$value, ENT_QUOTES, "UTF-8");
@@ -101,10 +99,14 @@ $records = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     Search and Filter
                 </h2>
 
-                <a href="create.php" class="btn btn-gold btn-sm">
-                    <i class="bi bi-plus-lg"></i>
-                    Report New Issue
-                </a>
+                <?php if ($isAdmin || $isMaintenance): ?>
+
+                   <a href="create.php" class="btn btn-gold btn-sm">
+                     <i class="bi bi-plus-lg"></i>
+                             Report New Issue
+                   </a>
+
+    <?php endif; ?>
 
             </div>
 
@@ -354,7 +356,7 @@ $records = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
         <input type="hidden"
                name="csrf_token"
-               value="<?php echo e($_SESSION["csrf_token"]); ?>">
+               value="<?php echo e($csrfToken); ?>">
 
         <button type="submit"
                 class="btn btn-sm btn-outline-danger"

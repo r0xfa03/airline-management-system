@@ -5,7 +5,8 @@ $basePath = "../";
 require "../config/db.php";
 require "../includes/auth.php";
 
-require_login();
+require_login(['Admin', 'Maintenance Staff']);
+$csrfToken = csrf_token();
 
 function e($value) {
     return htmlspecialchars((string)$value, ENT_QUOTES, "UTF-8");
@@ -44,6 +45,7 @@ if ($role === "Maintenance Staff" &&
 $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    verify_csrf_token();
 
     $status = $_POST["status"] ?? "";
 
@@ -183,6 +185,7 @@ if ($role === "Admin") {
                 <?php endif; ?>
 
                 <form method="POST">
+                    <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
                     <div class="row g-3">
 
                         <?php if ($role === "Admin"): ?>

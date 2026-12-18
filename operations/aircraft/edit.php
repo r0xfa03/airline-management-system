@@ -9,7 +9,7 @@ require "../../includes/auth.php";
 
 require_login(['Admin', 'Operations Staff']);
 
-
+$csrfToken = csrf_token();
 // Get aircraft ID
 
 $aircraftId = $_GET['id'] ?? '';
@@ -55,6 +55,8 @@ $error = '';
 // Update aircraft
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+verify_csrf_token();
 
     $registrationNumber = trim($_POST['registration_number'] ?? '');
     $manufacturer = trim($_POST['manufacturer'] ?? '');
@@ -185,6 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
                 <form method="POST" action="edit.php?id=<?php echo $aircraftId; ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
 
                     <div class="row g-3">
 

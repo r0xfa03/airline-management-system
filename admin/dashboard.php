@@ -112,7 +112,7 @@ $upcomingFlights = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
 
                     <div class="stat-number">
-                        6
+                       <?= (int)$totalAircraft ?>
                     </div>
 
                 </div>
@@ -135,7 +135,7 @@ $upcomingFlights = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
 
                     <div class="stat-number">
-                        6
+                        <?= (int)$totalFlights ?>
                     </div>
 
                 </div>
@@ -158,7 +158,7 @@ $upcomingFlights = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
 
                     <div class="stat-number">
-                        5
+                        <?= (int)$totalMaintenance ?>
                     </div>
 
                 </div>
@@ -181,7 +181,7 @@ $upcomingFlights = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
 
                     <div class="stat-number">
-                        3
+                        <?= (int)$totalUsers ?>
                     </div>
 
                 </div>

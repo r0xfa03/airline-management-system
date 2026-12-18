@@ -8,6 +8,7 @@ require "../../config/db.php";
 require "../../includes/auth.php";
 
 require_login(['Admin', 'Operations Staff', 'Maintenance Staff']);
+$csrfToken = csrf_token();
 
 
 // Check if the user can manage aircraft
@@ -258,14 +259,21 @@ $aircraftList = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                    Edit
                                              </a>
 
-                                             <a
-                                                 href="delete.php?id=<?php echo $aircraft['aircraft_id']; ?>"
-                                                  class="btn btn-sm btn-danger"
-                                                onclick="return confirm('Are you sure you want to delete this aircraft?');"
-                                             >
-                                                 <i class="bi bi-trash"></i>
-                                                      Delete
-                                             </a>
+                                             <form method="POST" action="delete.php" style="display: inline;"
+                                                     onsubmit="return confirm('Are you sure you want to delete this aircraft?');">
+
+                                                     <input type="hidden" name="aircraft_id"
+                                                               value="<?php echo $aircraft['aircraft_id']; ?>">
+
+                                                     <input type="hidden" name="csrf_token"
+                                                                 value="<?php echo htmlspecialchars($csrfToken); ?>">
+
+                                                     <button type="submit" class="btn btn-sm btn-danger">
+                                                                      <i class="bi bi-trash"></i>
+                                                                               Delete
+                                                     </button>
+
+                                             </form>
 
                                          <?php endif; ?> 
 

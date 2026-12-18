@@ -14,6 +14,8 @@ require_login(['Admin', 'Operations Staff', 'Maintenance Staff']);
 
 $canManage = in_array($_SESSION['role'], ['Admin', 'Operations Staff']);
 
+$csrfToken = csrf_token();
+
 
 // Search and filters
 
@@ -406,13 +408,21 @@ $flightsList = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                        Edit
                                              </a>
 
-                                             <a
-                                                    href="delete.php?id=<?php echo $flight['flight_id']; ?>"
-                                                    class="btn btn-sm btn-danger"
-                                             >
-                                                   <i class="bi bi-trash"></i>
-                                                       Delete
-                                             </a>
+                                             <form method="POST" action="delete.php?id=<?php echo $flight['flight_id']; ?>" style="display: inline;">
+
+                                                    <input type="hidden" name="flight_id" value="<?php echo $flight['flight_id']; ?>">
+
+                                                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
+
+                                                     <button type="submit" class="btn btn-sm btn-danger"
+                                                         onclick="return confirm('Are you sure you want to delete this flight?');">
+
+                                                        <i class="bi bi-trash"></i>
+                                                                Delete
+
+                                                     </button>
+
+                                             </form>
 
                                          <?php endif; ?>
 

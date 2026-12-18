@@ -7,9 +7,16 @@ require "../../includes/auth.php";
 require_login(['Admin', 'Operations Staff']);
 
 
-// Get aircraft ID
+// post aircraft ID
 
-$aircraftId = $_GET['id'] ?? '';
+$aircraftId = $_POST['aircraft_id'] ?? '';
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Method not allowed.');
+}
+
+verify_csrf_token();
 
 if (!filter_var($aircraftId, FILTER_VALIDATE_INT) || $aircraftId <= 0) {
     header("Location: index.php");

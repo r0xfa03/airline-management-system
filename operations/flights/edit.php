@@ -9,6 +9,8 @@ require "../../includes/auth.php";
 
 require_login(['Admin', 'Operations Staff']);
 
+$csrfToken = csrf_token();
+
 
 // Get flight ID
 
@@ -73,6 +75,7 @@ $error = '';
 // Update flight
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    verify_csrf_token();
 
     $flightNumber = trim($_POST['flight_number'] ?? '');
     $aircraftId = $_POST['aircraft_id'] ?? '';
@@ -266,6 +269,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
                 <form method="POST" action="edit.php?id=<?php echo $flightId; ?>">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
 
                     <div class="row g-3">
 

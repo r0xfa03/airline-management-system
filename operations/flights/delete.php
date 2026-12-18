@@ -44,10 +44,11 @@ if (!$flight) {
     exit;
 }
 
-
-// Delete flight
+   // Delete flight
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    verify_csrf_token();
 
     $stmt = $conn->prepare("
         DELETE FROM flights
@@ -60,7 +61,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     header("Location: index.php");
     exit;
-
 }
 
 ?>
@@ -161,6 +161,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
                 <form method="POST" action="delete.php?id=<?php echo $flightId; ?>">
+                    <input type="hidden" name="flight_id" value="<?php echo $flightId; ?>">
+
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(csrf_token()); ?>">
 
                     <div class="d-flex gap-2 mt-4">
 

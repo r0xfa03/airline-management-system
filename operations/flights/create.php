@@ -9,6 +9,8 @@ require "../../includes/auth.php";
 
 require_login(['Admin', 'Operations Staff']);
 
+$csrfToken = csrf_token();
+
 
 // Form values
 
@@ -38,6 +40,8 @@ $aircraftList = $stmt->fetchAll(PDO::FETCH_ASSOC);
 // Save flight
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+   verify_csrf_token();
 
     $flightNumber = trim($_POST['flight_number'] ?? '');
     $aircraftId = $_POST['aircraft_id'] ?? '';
@@ -246,6 +250,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 
                     <form method="POST" action="create.php">
+                         <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrfToken); ?>">
 
 
                         <div class="row g-3">

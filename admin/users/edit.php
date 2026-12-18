@@ -20,11 +20,7 @@ function e($value) {
 }
 
 
-// CSRF Protection
-
-if (empty($_SESSION["csrf_token"])) {
-    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-}
+$csrfToken = csrf_token();
 
 
 // Current logged-in user
@@ -97,17 +93,7 @@ $error = "";
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 
-    // Validate CSRF Token
-
-    $token = $_POST["csrf_token"] ?? "";
-
-    if (
-        !is_string($token) ||
-        !hash_equals($_SESSION["csrf_token"], $token)
-    ) {
-        http_response_code(403);
-        exit("Invalid CSRF token.");
-    }
+   verify_csrf_token();
 
 
     // Validate input types
@@ -375,7 +361,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     <input type="hidden"
                            name="csrf_token"
-                           value="<?= e($_SESSION["csrf_token"]) ?>">
+                           value="<?= e($csrfToken) ?>">
 
 
                     <div class="row g-4">
