@@ -1,2 +1,30 @@
+# Database configuration
+/config/db.php
+
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# Database backups
+/backups/
+*.bak
+*.dump
+*.sql.gz
+
+# Logs and sessions
 *.log
+/logs/
+/sessions/
+
+# Private keys
+*.pem
+*.key
+
+# IDE settings
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
