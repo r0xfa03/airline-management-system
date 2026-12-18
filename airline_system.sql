@@ -1,3 +1,9 @@
+-- AIRVAULT | Airline Management System
+-- Public database schema for MySQL / MariaDB.
+-- Contains no account records, credentials, password hashes or private data.
+-- Import into a local database, then create an administrator securely.
+-- Passwords must be generated with PHP password_hash().
+-- Existing tables are not dropped or modified by this script.
 
 CREATE DATABASE IF NOT EXISTS airline_management_system
   CHARACTER SET utf8mb4
