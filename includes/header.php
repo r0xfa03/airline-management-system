@@ -7,7 +7,7 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title><?php echo $pageTitle ?? "Airline Management System"; ?></title>
+    <title><?= htmlspecialchars($pageTitle ?? "Airline Management System", ENT_QUOTES, "UTF-8") ?></title>
 
     <!-- Bootstrap -->
     <link

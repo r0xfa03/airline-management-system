@@ -44,13 +44,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
    verify_csrf_token();
 
-    $flightNumber = trim($_POST['flight_number'] ?? '');
+    $flightNumber = $_POST['flight_number'] ?? '';
     $aircraftId = $_POST['aircraft_id'] ?? '';
-    $departureAirport = strtoupper(trim($_POST['departure_airport'] ?? ''));
-    $arrivalAirport = strtoupper(trim($_POST['arrival_airport'] ?? ''));
+    $departureAirport = $_POST['departure_airport'] ?? '';
+    $arrivalAirport = $_POST['arrival_airport'] ?? '';
     $departureTime = $_POST['departure_time'] ?? '';
     $arrivalTime = $_POST['arrival_time'] ?? '';
     $status = $_POST['status'] ?? '';
+ 
+    foreach (
+     [
+        $flightNumber,
+        $aircraftId,
+        $departureAirport,
+        $arrivalAirport,
+        $departureTime,
+        $arrivalTime,
+        $status
+     ] as $value
+    ) {
+        if (!is_string($value)) {
+            http_response_code(400);
+            exit("Invalid input.");
+        }
+    }
+
+ $flightNumber = trim($flightNumber);
+ $aircraftId = trim($aircraftId);
+ $departureAirport = strtoupper(trim($departureAirport));
+ $arrivalAirport = strtoupper(trim($arrivalAirport));
+ $departureTime = trim($departureTime);
+ $arrivalTime = trim($arrivalTime);
+ $status = trim($status);
 
 
     // Validate required fields
@@ -94,11 +119,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = "Departure and arrival airports must be different.";
 
     } elseif (
-        strtotime($departureTime) === false ||
-        strtotime($arrivalTime) === false
-    ) {
+        !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $departureTime) ||
+        !preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $arrivalTime) ||
+        !checkdate(
+             (int) substr($departureTime, 5, 2),
+             (int) substr($departureTime, 8, 2),
+             (int) substr($departureTime, 0, 4)
+         ) || !checkdate(
+             (int) substr($arrivalTime, 5, 2),
+             (int) substr($arrivalTime, 8, 2),
+             (int) substr($arrivalTime, 0, 4)
+             ) ||
+        (int) substr($departureTime, 11, 2) > 23 ||
+        (int) substr($departureTime, 14, 2) > 59 ||
+        (int) substr($arrivalTime, 11, 2) > 23 ||
+        (int) substr($arrivalTime, 14, 2) > 59
+     ) {
 
-        $error = "Please enter valid departure and arrival times.";
+          $error = "Please enter valid departure and arrival times.";
 
     } elseif (strtotime($arrivalTime) <= strtotime($departureTime)) {
 

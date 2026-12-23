@@ -43,6 +43,11 @@ if (!$flight) {
     header("Location: index.php");
     exit;
 }
+if ($_SERVER['REQUEST_METHOD'] !== 'GET' &&
+    $_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit("Method not allowed.");
+}
 
    // Delete flight
 

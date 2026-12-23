@@ -19,10 +19,22 @@ $csrfToken = csrf_token();
 
 // Search and filters
 
-$search = trim($_GET['search'] ?? '');
+$search = $_GET['search'] ?? '';
 $status = $_GET['status'] ?? '';
 $aircraftId = $_GET['aircraft_id'] ?? '';
 $date = $_GET['date'] ?? '';
+
+foreach ([$search, $status, $aircraftId, $date] as $value) {
+    if (!is_string($value)) {
+        http_response_code(400);
+        exit("Invalid filter input.");
+    }
+}
+
+$search = trim($search);
+$status = trim($status);
+$aircraftId = trim($aircraftId);
+$date = trim($date);
 
 
 // Get aircraft for filter
@@ -71,44 +83,57 @@ if ($search !== '') {
 
 // Filter by status
 
-$allowedStatuses = ['Scheduled', 'Delayed', 'Cancelled', 'Completed'];
+$allowedStatuses = [
+    'Scheduled',
+    'Delayed',
+    'Cancelled',
+    'Completed'
+];
 
-if (in_array($status, $allowedStatuses, true)) {
+if ($status !== '') {
+
+    if (!in_array($status, $allowedStatuses, true)) {
+        http_response_code(400);
+        exit("Invalid flight status.");
+    }
 
     $sql .= " AND flights.status = :status";
     $params['status'] = $status;
-
 }
 
 
 // Filter by aircraft
 
-if (
-    filter_var($aircraftId, FILTER_VALIDATE_INT) &&
-    $aircraftId > 0
-) {
+if ($aircraftId !== '') {
+
+    if (!filter_var($aircraftId, FILTER_VALIDATE_INT) || $aircraftId <= 0) {
+        http_response_code(400);
+        exit("Invalid aircraft ID.");
+    }
 
     $sql .= " AND flights.aircraft_id = :aircraft_id";
     $params['aircraft_id'] = $aircraftId;
-
 }
 
 
 // Filter by departure date
 
-if (
-    $date !== '' &&
-    preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) &&
-    checkdate(
-        (int) substr($date, 5, 2),
-        (int) substr($date, 8, 2),
-        (int) substr($date, 0, 4)
-    )
-) {
+if ($date !== '') {
+
+    if (
+        !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ||
+        !checkdate(
+            (int) substr($date, 5, 2),
+            (int) substr($date, 8, 2),
+            (int) substr($date, 0, 4)
+        )
+    ) {
+        http_response_code(400);
+        exit("Invalid departure date.");
+    }
 
     $sql .= " AND DATE(flights.departure_time) = :date";
     $params['date'] = $date;
-
 }
 
 
