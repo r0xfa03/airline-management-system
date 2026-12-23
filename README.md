@@ -1,6 +1,6 @@
 # AIRVAULT — Airline Management System
 
-A role-based web application for managing airline operations, aircraft records, flight schedules, maintenance activities, and employee accounts through a centralized platform.
+A role-based web application for managing airline operations, aircraft records, flight schedules, maintenance activities, notifications, and employee accounts through a centralized platform.
 
 ![PHP](https://img.shields.io/badge/PHP-Backend-777BB4?logo=php&logoColor=white) ![MySQL](https://img.shields.io/badge/MySQL-Database-4479A1?logo=mysql&logoColor=white) ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
 
@@ -16,6 +16,7 @@ AIRVAULT provides a unified interface for airline personnel to manage operationa
 | Aircraft Management | Aircraft records, registration details, capacity, operational status, search and filtering |
 | Flight Management | Flight schedules, aircraft assignments, departure and arrival information, flight status |
 | Maintenance Management | Issue reporting, priority levels, technician assignments, status tracking and resolution notes |
+| Notifications | Role-based notifications for aircraft, flights, and maintenance updates, with read and unread status |
 | Account Management | Authentication, role-based navigation, personal password changes and logout |
 
 ## Roles and Permissions
@@ -29,6 +30,7 @@ AIRVAULT provides a unified interface for airline personnel to manage operationa
 | Update maintenance records | Yes | No | Assigned records only |
 | Delete maintenance records | Yes | No | No |
 | Manage employee accounts | Yes | No | No |
+| Receive notifications | Yes | Yes | Yes |
 | Change own password | Yes | Yes | Yes |
 
 ## Security Design
@@ -38,7 +40,7 @@ AIRVAULT provides a unified interface for airline personnel to manage operationa
 - **Role-based access control (RBAC):** server-side authorization checks on protected pages.
 - **SQL injection mitigation:** PDO prepared statements for parameterized database queries.
 - **XSS mitigation:** HTML output encoding using `htmlspecialchars()`.
-- **CSRF protection:** session-bound tokens for administrative state-changing requests, password changes, login and logout.
+- **CSRF protection:** session-bound tokens for state-changing requests, password changes, login and logout.
 - **Session management:** session ID regeneration, 15-minute inactivity timeout, eight-hour maximum session lifetime, and HttpOnly/SameSite cookie settings. Secure cookies are enabled when HTTPS is detected.
 - **Session revalidation:** protected requests check current account status, role and password fingerprint against the database.
 - **Data integrity:** validation, foreign keys and application-level checks to prevent deletion of employee accounts associated with operational records.
@@ -57,7 +59,7 @@ These controls are intended to reduce common web application risks; they do not 
 
 ## Database Design
 
-The database schema is provided in `airline_system.sql`. It defines four core tables without distributing real employee credentials.
+The database schema is provided in `airline_system.sql`. It defines five core tables without distributing real employee credentials.
 
 | Table | Purpose |
 | --- | --- |
@@ -65,6 +67,9 @@ The database schema is provided in `airline_system.sql`. It defines four core ta
 | `aircraft` | Aircraft registration, manufacturer, model, capacity and status |
 | `flights` | Flight schedules, assigned aircraft and creator references |
 | `maintenance` | Maintenance issues, priorities, assignments and resolution records |
+| `notifications` | User notifications, messages, read status and timestamps |
+
+The database relationships include:
 
 ```mermaid
 erDiagram
@@ -73,6 +78,7 @@ erDiagram
     AIRCRAFT ||--o{ MAINTENANCE : requires
     USERS ||--o{ MAINTENANCE : reports
     USERS ||--o{ MAINTENANCE : assigned_to
+    USERS ||--o{ NOTIFICATIONS : receives
 ```
 
 The diagram shows the principal relationships; user references in flight and maintenance records may be nullable in the SQL schema.
@@ -89,8 +95,17 @@ airline-management-system/
 │   ├── aircraft/
 │   └── flights/
 ├── maintenance/
+│   ├── index.php
+│   ├── create.php
+│   ├── edit.php
+│   ├── details.php
+│   └── delete.php
+├── notifications/
+│   ├── index.php
+│   └── mark_read.php
 ├── includes/
 │   ├── auth.php
+│   ├── notifications.php
 │   ├── header.php
 │   ├── footer.php
 │   ├── sidebar.php
@@ -98,7 +113,8 @@ airline-management-system/
 ├── assets/
 │   ├── css/
 │   └── js/
-├── config/                 # Local database configuration
+├── config/
+│   └── db.example.php
 ├── airline_system.sql
 ├── index.php
 ├── login.php
@@ -117,21 +133,61 @@ airline-management-system/
 - Git (optional if downloading the repository as a ZIP)
 - Internet access for Bootstrap CDN assets
 
-### 1. Clone the repository
+### 1. Download the project
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/r0xfa03/airline-management-system.git
 ```
 
+Alternatively, download the project as a ZIP file and extract it.
+
 Place the project directory inside XAMPP's `htdocs` directory and start Apache and MySQL.
 
 ### 2. Import the database
 
-Open `http://localhost/phpmyadmin`, select **Import**, and import `airline_system.sql`. The script creates the `airline_management_system` database and its tables.
+Open:
 
-### 3. Configure the database connection
+```text
+http://localhost/phpmyadmin
+```
 
-Create `config/db.php` locally if it is not included. Configure it with your own database credentials:
+Select **Import** and import `airline_system.sql`.
+
+The script creates the `airline_management_system` database and its core tables.
+
+### 3. Create the Notifications table
+
+If the database already exists, execute the following SQL statement in the database's SQL tab to create the notifications table:
+
+```sql
+CREATE TABLE IF NOT EXISTS notifications (
+    notification_id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    user_id INT UNSIGNED NOT NULL,
+    title VARCHAR(150) NOT NULL,
+    message TEXT NOT NULL,
+    is_read TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_notifications_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+
+    INDEX idx_notifications_user_read (user_id, is_read),
+    INDEX idx_notifications_created_at (created_at)
+) ENGINE=InnoDB;
+```
+
+Make sure the `users` table exists before creating the notifications table.
+
+### 4. Configure the database connection
+
+Create `config/db.php` locally if it is not included.
+
+Configure it with your own database credentials:
 
 ```php
 <?php
@@ -150,13 +206,21 @@ $conn = new PDO(
 
 Do not commit real database credentials to a public repository.
 
-### 4. Create the initial administrator
+### 5. Create the initial administrator
 
-The SQL schema does not seed an administrator account. For a fresh installation, generate a password hash locally using PHP's `password_hash($password, PASSWORD_DEFAULT)` and insert an administrator record through your local database administration interface. Set `role` to `Admin`, `is_active` to `1`, and provide a unique username and email. Store only the generated hash in `password_hash`. Use a strong, unique password and do not publish the account credentials.
+The SQL schema does not seed an administrator account.
+
+For a fresh installation, generate a password hash locally using PHP's `password_hash($password, PASSWORD_DEFAULT)` and insert an administrator record through your local database administration interface.
+
+Set `role` to `Admin`, `is_active` to `1`, and provide a unique username and email.
+
+Store only the generated hash in `password_hash`.
+
+Use a strong, unique password and do not publish the account credentials.
 
 Once signed in, the administrator can create additional employee accounts through User Management.
 
-### 5. Launch AIRVAULT
+### 6. Launch AIRVAULT
 
 Open:
 
@@ -168,38 +232,49 @@ Adjust the URL if your local project folder has a different name.
 
 ## Screenshots
 
-<!-- Add sanitized screenshots to a screenshots/ directory and uncomment the relevant image links below. -->
+Add sanitized screenshots to a `screenshots/` directory and uncomment the relevant image links below.
 
 ### Login
+
 Secure sign-in interface for authorized airline personnel.
 
 <!-- ![Login](screenshots/login.png) -->
 
 ### Administrator Dashboard
+
 Central overview of airline operations and system information.
 
 <!-- ![Admin Dashboard](screenshots/admin-dashboard.png) -->
 
 ### User Management
+
 Employee accounts, roles, account status, and administrative actions.
 
 <!-- ![User Management](screenshots/user-management.png) -->
 
 ### Aircraft and Flight Management
+
 Operational aircraft records and flight scheduling interfaces.
 
 <!-- ![Aircraft Management](screenshots/aircraft.png) -->
 <!-- ![Flight Management](screenshots/flights.png) -->
 
 ### Maintenance Management
+
 Maintenance issue reporting, assignments and progress tracking.
 
 <!-- ![Maintenance Management](screenshots/maintenance.png) -->
 
+### Notifications
+
+Role-based notifications for relevant airline operations and maintenance updates.
+
+<!-- ![Notifications](screenshots/notifications.png) -->
+
 ## Development Team
 
 - **Rahaf Mohammad Mahmoud Al-Hanafi** — Administration, user management, authentication and session security
-- **Hala Mohammed Khaled Salahat** — Aircraft and flight operations
+- **Hala Mohammed Khaled Salahat** — Aircraft and flight operations, notifications
 - **Sujood Mohammed Kalil Al Hroub** — Maintenance management
 
 ## Future Improvements
