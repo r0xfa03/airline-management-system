@@ -18,8 +18,26 @@ $canManage = in_array($_SESSION['role'], ['Admin', 'Operations Staff']);
 
 // Search and filter
 
-$search = trim($_GET['search'] ?? '');
+$search = $_GET['search'] ?? '';
 $status = $_GET['status'] ?? '';
+
+if (!is_string($search) || !is_string($status)) {
+    http_response_code(400);
+    exit("Invalid filter input.");
+}
+
+$search = trim($search);
+
+$allowedStatuses = [
+    'Active',
+    'Inactive',
+    'Under Maintenance'
+];
+
+if ($status !== '' && !in_array($status, $allowedStatuses, true)) {
+    http_response_code(400);
+    exit("Invalid filter value.");
+}
 
 
 // Get aircraft records
@@ -39,7 +57,6 @@ if ($search !== '') {
 }
 
 
-$allowedStatuses = ['Active', 'Inactive', 'Under Maintenance'];
 
 if (in_array($status, $allowedStatuses, true)) {
 

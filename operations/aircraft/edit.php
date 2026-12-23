@@ -6,6 +6,7 @@ $basePath = "../../";
 
 require "../../config/db.php";
 require "../../includes/auth.php";
+require "../../includes/notifications.php";
 
 require_login(['Admin', 'Operations Staff']);
 
@@ -48,7 +49,7 @@ $manufacturer = $aircraft['manufacturer'];
 $model = $aircraft['model'];
 $capacity = $aircraft['capacity'];
 $status = $aircraft['status'];
-
+$oldStatus = $aircraft['status'];
 $error = '';
 
 
@@ -58,11 +59,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 verify_csrf_token();
 
-    $registrationNumber = trim($_POST['registration_number'] ?? '');
-    $manufacturer = trim($_POST['manufacturer'] ?? '');
-    $model = trim($_POST['model'] ?? '');
-    $capacity = trim($_POST['capacity'] ?? '');
+    $registrationNumber = $_POST['registration_number'] ?? '';
+    $manufacturer = $_POST['manufacturer'] ?? '';
+    $model = $_POST['model'] ?? '';
+    $capacity = $_POST['capacity'] ?? '';
     $status = $_POST['status'] ?? '';
+
+    foreach (
+    [$registrationNumber, $manufacturer, $model, $capacity, $status]
+    as $value
+    ) {
+        if (!is_string($value)) {
+           http_response_code(400);
+           exit("Invalid input.");
+        }
+    }
+
+  $registrationNumber = trim($registrationNumber);
+  $manufacturer = trim($manufacturer);
+  $model = trim($model);
+  $capacity = trim($capacity);
+  $status = trim($status);
 
 
     // Validate required fields
@@ -131,7 +148,27 @@ verify_csrf_token();
                 'status' => $status,
                 'aircraft_id' => $aircraftId
             ]);
+            // Send notification about the aircraft update
 
+             if ($oldStatus !== $status) {
+
+                 send_notification_to_roles(
+                        $conn,
+                        ['Admin', 'Operations Staff'],
+                       'Aircraft Status Updated',
+                     "Aircraft $registrationNumber status has been changed from $oldStatus to $status."
+                 );
+
+            } else {
+
+                    send_notification_to_roles(
+                        $conn,
+                        ['Admin', 'Operations Staff'],
+                        'Aircraft Updated',
+                        "Aircraft $registrationNumber information has been updated."
+                    );
+
+            }
 
             header("Location: details.php?id=" . $aircraftId);
             exit;

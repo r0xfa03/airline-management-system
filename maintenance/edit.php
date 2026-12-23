@@ -4,7 +4,7 @@ $basePath = "../";
 
 require "../config/db.php";
 require "../includes/auth.php";
-
+require "../includes/notifications.php";
 require_login(['Admin', 'Maintenance Staff']);
 $csrfToken = csrf_token();
 
@@ -43,35 +43,126 @@ if ($role === "Maintenance Staff" &&
 }
 
 $error = "";
+$oldStatus = $record["status"];
+$oldAssignedTo = $record["assigned_to"];
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+
     verify_csrf_token();
 
     $status = $_POST["status"] ?? "";
+    $resolutionNotes = $_POST["resolution_notes"] ?? "";
+
+    if (!is_string($status) || !is_string($resolutionNotes)) {
+        http_response_code(400);
+        exit("Invalid input.");
+    }
+
+    $resolutionNotes = trim($resolutionNotes);
 
     if (!in_array($status, ["Reported", "In Progress", "Completed"], true)) {
-        $error = "Invalid status.";
-    } else {
 
-        $resolutionNotes = trim($_POST["resolution_notes"] ?? "");
+        $error = "Invalid status.";
+
+    } else {
 
         if ($role === "Admin") {
 
             $aircraftId = $_POST["aircraft_id"] ?? "";
-            $description = trim($_POST["issue_description"] ?? "");
+            $description = $_POST["issue_description"] ?? "";
             $priority = $_POST["priority"] ?? "";
             $assignedTo = $_POST["assigned_to"] ?? "";
             $scheduledDate = $_POST["scheduled_date"] ?? "";
 
-            if (
-                $aircraftId === "" ||
-                $description === "" ||
+            foreach (
+                [$aircraftId, $description, $priority, $assignedTo, $scheduledDate]
+                as $value
+            ) {
+                if (!is_string($value)) {
+                    http_response_code(400);
+                    exit("Invalid input.");
+                }
+            }
+
+            $description = trim($description);
+
+            if ($aircraftId === "" || $description === "") {
+
+                $error = "Please complete all required information.";
+
+            } elseif (
+                filter_var($aircraftId, FILTER_VALIDATE_INT) === false ||
+                (int)$aircraftId < 1
+            ) {
+
+                $error = "Please select a valid aircraft.";
+
+            } elseif (
                 !in_array($priority, ["Low", "Medium", "High", "Critical"], true)
             ) {
-                $error = "Please check the information and try again.";
-            } else {
 
-                $staffId = $assignedTo === "" ? null : (int)$assignedTo;
+                $error = "Invalid priority.";
+
+            } elseif (
+                $assignedTo !== "" &&
+                (
+                    filter_var($assignedTo, FILTER_VALIDATE_INT) === false ||
+                    (int)$assignedTo < 1
+                )
+            ) {
+
+                $error = "Please select a valid staff member.";
+
+            } elseif ($scheduledDate !== "") {
+
+                $date = DateTime::createFromFormat('!Y-m-d', $scheduledDate);
+
+                if (!$date || $date->format('Y-m-d') !== $scheduledDate) {
+                    $error = "Please enter a valid scheduled date.";
+                }
+
+            }
+
+
+            if ($error === "") {
+
+                $checkAircraft = $conn->prepare(
+                    "SELECT COUNT(*) FROM aircraft WHERE aircraft_id = ?"
+                );
+
+                $checkAircraft->execute([$aircraftId]);
+
+                if (!$checkAircraft->fetchColumn()) {
+
+                    $error = "Aircraft not found.";
+
+                }
+
+            }
+
+
+            $staffId = $assignedTo === "" ? null : (int)$assignedTo;
+
+            if ($error === "" && $staffId !== null) {
+
+                $checkStaff = $conn->prepare("
+                    SELECT COUNT(*)
+                    FROM users
+                    WHERE user_id = ?
+                    AND role = 'Maintenance Staff'
+                    AND is_active = 1
+                ");
+
+                $checkStaff->execute([$staffId]);
+
+                if (!$checkStaff->fetchColumn()) {
+                    $error = "Please select a valid staff member.";
+                }
+
+            }
+
+
+            if ($error === "") {
 
                 $update = $conn->prepare("
                     UPDATE maintenance
@@ -103,13 +194,39 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     $id
                 ]);
 
+
+                if ($status === "Completed" && $oldStatus !== "Completed") {
+
+                    $title = "Maintenance Completed";
+
+                } elseif ((string)$oldAssignedTo !== (string)$staffId) {
+
+                    $title = "Maintenance Task Assigned";
+
+                } else {
+
+                    $title = "Maintenance Updated";
+
+                }
+
+
+                send_notification_to_roles(
+                    $conn,
+                    ['Admin', 'Maintenance Staff'],
+                    $title,
+                    "Maintenance record #$id for aircraft ID $aircraftId has been updated. Status: $status."
+                );
+
+
                 header("Location: index.php?updated=1");
-                    exit;
+                exit;
+
             }
 
         } else {
 
             // Maintenance Staff can update status and resolution only.
+
             $update = $conn->prepare("
                 UPDATE maintenance
                 SET status = ?,
@@ -132,10 +249,27 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $userId
             ]);
 
+
+            $title = (
+                $status === "Completed" && $oldStatus !== "Completed"
+            ) ? "Maintenance Completed" : "Maintenance Status Updated";
+
+
+            send_notification_to_roles(
+                $conn,
+                ['Admin', 'Maintenance Staff'],
+                $title,
+                "Maintenance record #$id status has been changed to $status."
+            );
+
+
             header("Location: index.php?updated=1");
-                exit;
+            exit;
+
         }
+
     }
+
 }
 
 // Load dropdown data for Admin only.

@@ -29,15 +29,29 @@ foreach (array_slice($nameParts, 0, 2) as $part) {
 $navDisplayRole = $navRole === 'Admin'
     ? 'Administrator'
     : $navRole;
+// Get unread notifications count
 
+$unreadCount = 0;
 
-// Generate CSRF token
+if (isset($conn) && isset($_SESSION['user_id'])) {
 
-if (empty($_SESSION['csrf_token'])) {
+    $stmt = $conn->prepare("
+        SELECT COUNT(*)
+        FROM notifications
+        WHERE user_id = ?
+        AND is_read = 0
+    ");
 
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    $stmt->execute([$_SESSION['user_id']]);
 
+    $unreadCount = (int) $stmt->fetchColumn();
 }
+
+
+
+// Get CSRF token
+
+$navCsrfToken = csrf_token();
 
 ?>
 
@@ -58,7 +72,29 @@ if (empty($_SESSION['csrf_token'])) {
         </div>
 
     </div>
+    
+    <div class="navbar-actions" style="display: flex; flex-direction: row; align-items: center; gap: 18px; flex-wrap: nowrap;">
 
+        <!-- Notifications Bell -->
+
+        <a href="<?= $navBase ?>notifications/index.php"
+           class="btn btn-light position-relative"
+           aria-label="Notifications"
+           title="Notifications">
+
+            <i class="bi bi-bell fs-5"></i>
+
+            <?php if ($unreadCount > 0): ?>
+
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                    <?= $unreadCount > 99 ? '99+' : $unreadCount ?>
+                </span>
+
+            <?php endif; ?>
+
+        </a>
+
+        
 
     <div class="dropdown">
 
@@ -128,7 +164,7 @@ if (empty($_SESSION['csrf_token'])) {
 
                     <input type="hidden"
                            name="csrf_token"
-                           value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
+                           value="<?= htmlspecialchars($navCsrfToken, ENT_QUOTES, 'UTF-8') ?>">
 
                     <button type="submit"
                             class="dropdown-item text-danger">
@@ -145,6 +181,7 @@ if (empty($_SESSION['csrf_token'])) {
 
         </ul>
 
+    </div>
     </div>
 
 </nav>

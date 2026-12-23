@@ -6,11 +6,6 @@ require "../../includes/auth.php";
 
 require_login(['Admin', 'Operations Staff']);
 
-
-// post aircraft ID
-
-$aircraftId = $_POST['aircraft_id'] ?? '';
-
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit('Method not allowed.');
@@ -18,11 +13,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 verify_csrf_token();
 
+// Get aircraft ID
+
+$aircraftId = $_POST['aircraft_id'] ?? '';
+
 if (!filter_var($aircraftId, FILTER_VALIDATE_INT) || $aircraftId <= 0) {
     header("Location: index.php");
     exit;
 }
-
 
 // Check if aircraft exists
 

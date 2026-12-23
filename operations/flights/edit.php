@@ -6,6 +6,7 @@ $basePath = "../../";
 
 require "../../config/db.php";
 require "../../includes/auth.php";
+require "../../includes/notifications.php";
 
 require_login(['Admin', 'Operations Staff']);
 
@@ -70,7 +71,7 @@ $arrivalTime = date('Y-m-d\TH:i', strtotime($flight['arrival_time']));
 $status = $flight['status'];
 
 $error = '';
-
+$oldStatus = $flight['status'];
 
 // Update flight
 
@@ -213,6 +214,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'status' => $status,
                     'flight_id' => $flightId
                 ]);
+
+                // Send notification about the flight update
+
+                 if ($oldStatus !== 'Cancelled' && $status === 'Cancelled') {
+
+                        send_notification_to_roles(
+                             $conn,
+                             ['Admin', 'Operations Staff'],
+                            'Flight Cancelled',
+                            "Flight $flightNumber from $departureAirport to $arrivalAirport has been cancelled."
+                        );
+
+                 } else {
+
+                         send_notification_to_roles(
+                              $conn,
+                              ['Admin', 'Operations Staff'],
+                              'Flight Updated',
+                               "Flight $flightNumber from $departureAirport to $arrivalAirport has been updated."
+                         );
+
+                 }
 
 
                 header("Location: details.php?id=" . $flightId);

@@ -35,7 +35,7 @@ $canEdit = $role === "Admin" || (
                     <div class="col-12"><strong>Issue Description:</strong><p><?php echo nl2br(e($record["issue_description"])); ?></p></div>
                     <div class="col-md-6"><strong>Assigned To:</strong><p><?php echo e($record["technician"] ?? "Not assigned"); ?></p></div>
                     <div class="col-md-6"><strong>Reported At:</strong><p><?php echo e($record["reported_at"]); ?></p></div>
-                    <div class="col-md-6"><strong>Scheduled Date:</strong><p><?php echo e($record["scheduled_date"] ?? "Not scheduled"); ?></p></div>
+                    <div class="col-md-6"><strong>Scheduled Date:</strong><p><?php echo e($record["scheduled_date"] ?: "Not scheduled"); ?></p></div>
                     <div class="col-md-6"><strong>Status:</strong><p><?php echo e($record["status"]); ?></p></div>
                 </div>
                 <?php if ($canEdit): ?>
@@ -44,8 +44,12 @@ $canEdit = $role === "Admin" || (
                              Edit Record
                                 </a>
 
-                                <?php endif; ?>            </div>
+                <?php endif; ?>    
+
+            </div>
+
         </div>
+
     </main>
     <?php require "../includes/footer.php"; ?>
 </div>

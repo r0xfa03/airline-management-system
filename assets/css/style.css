@@ -193,7 +193,12 @@ a {
 /* ==============================
    TOP NAVBAR
    ============================== */
-
+.navbar-actions {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+}
 .top-navbar {
     height: 80px;
 
@@ -796,4 +801,26 @@ a {
     border: none;
     text-align: left;
     cursor: pointer;
+}
+/* Navbar actions alignment */
+
+.top-navbar .navbar-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: flex-end;
+    gap: 18px;
+    width: auto;
+    margin-left: auto;
+}
+
+.top-navbar .navbar-actions > a,
+.top-navbar .navbar-actions > .dropdown {
+    flex: 0 0 auto;
+}
+
+.top-navbar .navbar-actions > .dropdown {
+    display: flex;
+    align-items: center;
 }

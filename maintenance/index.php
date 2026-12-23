@@ -25,9 +25,26 @@ $isMaintenance = $role === "Maintenance Staff";
 
 // Search and filter
 
-$search = trim($_GET["search"] ?? "");
+$search = $_GET["search"] ?? "";
 $status = $_GET["status"] ?? "";
 $priority = $_GET["priority"] ?? "";
+
+if (!is_string($search) ||!is_string($status) || !is_string($priority)) {
+    http_response_code(400);
+    exit("Invalid filter input.");
+}
+
+$search = trim($search);
+$allowedStatuses = ["Reported","In Progress","Completed"];
+$allowedPriorities = ["Low","Medium","High","Critical"];
+
+if (
+    ($status !== "" && !in_array($status, $allowedStatuses, true)) ||
+    ($priority !== "" && !in_array($priority, $allowedPriorities, true))
+) {
+    http_response_code(400);
+    exit("Invalid filter value.");
+}
 
 $sql = "SELECT m.*, a.registration_number, u.full_name AS technician
         FROM maintenance m
@@ -230,6 +247,7 @@ $records = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <th>Priority</th>
                             <th>Assigned To</th>
                             <th>Reported At</th>
+                            <th>Scheduled Date</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
@@ -295,6 +313,13 @@ $records = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                                 <td>
                                     <?php echo e(date("Y-m-d", strtotime($row["reported_at"]))); ?>
+                                </td>
+                                <td>
+                                      <?php
+                                             echo $row["scheduled_date"]
+                                              ? e(date("Y-m-d", strtotime($row["scheduled_date"])))
+                                              : "Not scheduled";
+                                       ?>
                                 </td>
 
                                 <td>
@@ -380,7 +405,7 @@ $records = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <tr>
 
-                            <td colspan="8" class="text-center text-muted py-4">
+                            <td colspan="9" class="text-center text-muted py-4">
                                 No maintenance records found.
                             </td>
 

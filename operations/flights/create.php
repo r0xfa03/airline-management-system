@@ -6,6 +6,7 @@ $basePath = "../../";
 
 require "../../config/db.php";
 require "../../includes/auth.php";
+require "../../includes/notifications.php";
 
 require_login(['Admin', 'Operations Staff']);
 
@@ -185,6 +186,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'status' => $status,
                     'created_by' => $_SESSION['user_id']
                 ]);
+                // Send notification about the new flight
+
+                send_notification_to_roles(
+                  $conn,
+                  ['Admin', 'Operations Staff'],
+                   'New Flight Added',
+                   "Flight $flightNumber from $departureAirport to $arrivalAirport has been added."
+                );
 
 
                 header("Location: index.php");

@@ -6,7 +6,7 @@ $basePath = "../../";
 
 require "../../config/db.php";
 require "../../includes/auth.php";
-
+require "../../includes/notifications.php";
 require_login(['Admin', 'Operations Staff']);
 $csrfToken = csrf_token();
 
@@ -28,11 +28,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     verify_csrf_token();
 
-    $registrationNumber = trim($_POST['registration_number'] ?? '');
-    $manufacturer = trim($_POST['manufacturer'] ?? '');
-    $model = trim($_POST['model'] ?? '');
-    $capacity = trim($_POST['capacity'] ?? '');
+    $registrationNumber = $_POST['registration_number'] ?? '';
+    $manufacturer = $_POST['manufacturer'] ?? '';
+    $model = $_POST['model'] ?? '';
+    $capacity = $_POST['capacity'] ?? '';
     $status = $_POST['status'] ?? '';
+
+    foreach (
+    [$registrationNumber, $manufacturer, $model, $capacity, $status]
+    as $value
+     ) {
+        if (!is_string($value)) {
+            http_response_code(400);
+             exit("Invalid input.");
+        }
+    }
+
+$registrationNumber = trim($registrationNumber);
+$manufacturer = trim($manufacturer);
+$model = trim($model);
+$capacity = trim($capacity);
+$status = trim($status);
 
 
     // Validate required fields
@@ -94,6 +110,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'capacity' => $capacity,
                 'status' => $status
             ]);
+            // Send notification about the new aircraft
+
+            send_notification_to_roles(
+                $conn,
+                ['Admin', 'Operations Staff'],
+               'New Aircraft Added',
+                "Aircraft $registrationNumber has been added."
+             );
 
 
             header("Location: index.php");
